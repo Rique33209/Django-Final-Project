@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fruit Graphs & Analytics</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background: #f5f7fa;
+            color: #2c3e50;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        .navigation {
+            display: flex;
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .navigation a {
+            padding: 12px 20px;
+            background: #e2e8f0;
+            color: #334155;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .navigation a.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .filter-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        select, button {
+            padding: 10px 14px;
+            border-radius: 5px;
+            border: 1px solid #cbd5e1;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            max-width: 900px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Fruit Data Visualisation</h1>
+    <p>Explore fruit size measurements through visual analysis.</p>
+
+    <div class="navigation">
+        <a href="{% url 'polls:fruit_data' %}">Fruit Data</a>
+        <a href="{% url 'polls:fruit_graphs' %}" class="active">
+            Graphs & Analytics
+        </a>
+    </div>
+
+    <div class="filter-section">
+        <form method="GET">
+            <label for="header_id"><strong>Filter by Header ID:</strong></label>
+
+            <select name="header_id" id="header_id">
+                <option value="">All Header IDs</option>
+
+                {% for header in header_ids %}
+                    <option value="{{ header }}"
+                        {% if selected_header == header|stringformat:"s" %}
+                            selected
+                        {% endif %}>
+                        {{ header }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Apply Filter</button>
+            <a href="{% url 'polls:fruit_graphs' %}">Clear Filter</a>
+        </form>
+    </div>
+
+    <div class="chart-card">
+        <h2>Fruit Size Distribution</h2>
+        <p>Frequency of each recorded fruit size count.</p>
+
+        <div class="chart-container">
+            <canvas id="fruitChart"></canvas>
+        </div>
+    </div>
+
+    {{ labels|json_script:"fruit-labels" }}
+    {{ values|json_script:"fruit-values" }}
+
+    <script>
+        const labels = JSON.parse(
+            document.getElementById("fruit-labels").textContent
+        );
+
+        const values = JSON.parse(
+            document.getElementById("fruit-values").textContent
+        );
+
+        new Chart(document.getElementById("fruitChart"), {
+            type: "bar",
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "Frequency",
+                    data: values,
+                    backgroundColor: "rgba(37, 99, 235, 0.7)",
+                    borderColor: "rgba(37, 99, 235, 1)",
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: "Frequency"
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: "Size Count"
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>

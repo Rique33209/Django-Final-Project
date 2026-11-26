@@ -1,13 +1,156 @@
+
 {% load static %}
 
-<link rel="stylesheet" href="{% static 'style.css' %}">
-{% if latest_question_list %}
-    <ul>
-    {% for question in latest_question_list %}
-        <li><a href="/polls/{{ question.id }}/">{{ question.question_text }}</a></li>
-    {% endfor %}
-    </ul>
-{% else %}
-    <p>No Polls are available.</p>
-    <p>If there are any polls available, they will be listed here.</p>
-{% endif %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Polling System</title>
+
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #1e293b;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 30px 50px;
+        }
+
+        header h1 {
+            font-size: 26px;
+        }
+
+        header p {
+            margin-top: 8px;
+            color: #cbd5e1;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 0 25px;
+        }
+
+        .container h2 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .poll-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            padding: 25px;
+            margin-bottom: 18px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+            transition: 0.2s ease;
+        }
+
+        .poll-card:hover {
+            transform: translateY(-3px);
+            border-color: #2563eb;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+        }
+
+        .poll-card h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .poll-card p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .arrow {
+            color: #2563eb;
+            font-size: 25px;
+        }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            color: #64748b;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Polling System</h1>
+        <p>Share your opinion. Make your vote count.</p>
+    </header>
+
+    <main class="container">
+
+        <h2>Available Polls</h2>
+
+        <p class="subtitle">
+            Select a poll below to view the question and cast your vote.
+        </p>
+
+        {% if latest_question_list %}
+
+            {% for question in latest_question_list %}
+
+                <a class="poll-card"
+                   href="/polls/{{ question.id }}/">
+
+                    <div>
+                        <h3>{{ question.question_text }}</h3>
+                        <p>Click to participate in this poll</p>
+                    </div>
+
+                    <span class="arrow">→</span>
+
+                </a>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty">
+                <p>No polls are currently available.</p>
+            </div>
+
+        {% endif %}
+
+    </main>
+
+    <footer>
+        Polling System | Powered by Django
+    </footer>
+
+</body>
+</html>

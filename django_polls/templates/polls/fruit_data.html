@@ -2,54 +2,205 @@
 <html>
     <head>
         <title>Fruit Size Data</title>
+
+        <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background: #f5f7fa;
+        }
+
+        h1 {
+            color: #2c3e50;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        table th {
+            background: #3498db;
+            color: white;
+            padding: 12px;
+        }
+
+        table td {
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button-hover {
+            background: #2980b9;
+        }
+
+        select {
+            padding: 8px;
+        }
+
+        .filter-section {
+            background: white;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); 
+        }
+        </style>     
     </head>
     <body>
 
-        <h1>Fruit Size Data</h1>
+        <div class="page-navigation">
+    <button onclick="showPage('data')">Fruit Data</button>
+    <button onclick="showPage('graphs')">Fruit Graphs</button>
+</div>
 
-        <table border="1"
+       <div id="dataPage">
+
+    <h1>Fruit Size Data</h1>
+
+        <!-- FILTER SECTION AT THE TOP -->
+         <div class="filter-section">
+
+            <form method="get">
+
+                <label for="header_id">
+                    <strong>Filter by Header ID:</strong>
+                </label>
+
+                <select name="header_id" id="header_id">
+
+                    <option value="">All</option>
+
+                    {% for id in header_ids %}
+                        <option value="{{ id }}" {% if selected_header == id|stringformat:"s" %}selected{% endif %}>
+                            {{ id }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+
+                <button type="submit">Filter</button>
+
+                <a href="?">Clear Filter</a>
+            
+            </form>
+
+         </div>
+
+         <!-- MAIN DATA TABLE -->
+          <table border="1"
+
             <thead>
-                <tr>{%for column in columns %}
+                <tr>
+                    {% for column in columns %}
                         <th>{{ column }}</th>
-                        {%endfor%}
+                    {% endfor %}
                 </tr>
             </thead>
 
             <tbody>
-                {%for row in data%}
-                <tr>
-                    {%for value in row.values%}
-                        <td>{{value}}</td>
-                        {%endfor%}
-                </tr>
-                {%endfor%}
+
+                {% for row in data %}
+                    <tr>
+                        {% for value in row.values %}
+                            <td>{{ value }}</td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+
             </tbody>
+
         </table>
-<form method="get">
-    <label for="header_id">Filter by Header ID</label>
 
-    <select name="header_id" id="header_id">
-        <option value="">All</option>
+    <!-- PAGINATION -->
+     
+<div class="pagination">
 
-        {%for id in header_ids %}
-        <option value="{{id}}"
-            {% if selected_header == id|stringformat:"s"%}
-                selected
-            {% endif %}
-        >
-            {{id}}
-        </option>
-    {% endfor %}
-    </select>
+    <div class="pagination-controls">
+        {% if page_obj.has_previous %}
+            <a href="?header_id={{ selected_header|default:'' }}&page=1"
+               class="page-btn first-btn"
+               aria-label="Go to first page">
+                First
+            </a>
 
-    <button type="submit">Filter</button>
-</form>
+            <a href="?header_id={{ selected_header|default:'' }}&page={{ page_obj.previous_page_number }}"
+               class="page-btn previous-btn"
+               aria-label="Go to previous page">
+                &laquo; Previous
+            </a>
+        {% else %}
+            <span class="page-btn disabled">First</span>
+            <span class="page-btn disabled">&laquo; Previous</span>
+        {% endif %}
+    </div>
+
+    <div class="page-info">
+        <span class="current-page">
+            Page {{ page_obj.number }}
+        </span>
+        <span class="total-pages">
+            of {{ page_obj.paginator.num_pages }}
+        </span>
+    </div>
+
+    <div class="pagination-controls">
+        {% if page_obj.has_next %}
+            <a href="?header_id={{ selected_header|default:'' }}&page={{ page_obj.next_page_number }}"
+               class="page-btn next-btn"
+               aria-label="Go to next page">
+                Next &raquo;
+            </a>
+
+            <a href="?header_id={{ selected_header|default:'' }}&page={{ page_obj.paginator.num_pages }}"
+               class="page-btn last-btn"
+               aria-label="Go to last page">
+                Last
+            </a>
+        {% else %}
+            <span class="page-btn disabled">Next &raquo;</span>
+            <span class="page-btn disabled">Last</span>
+        {% endif %}
+    </div>
+
+</div>
+
+</div>
+
+<div id="graphsPage" style="display: none;">
+    <h1>Fruit Graphs & Analytics</h1>
+
+    <!-- AVERAGE SIZE -->
         <h2>Average Estimated Size: {{ average_estimated_size }}</h2>
 
+    <!-- DISPLAY RANGE -->
         <h3>Display Range</h3>
         <p>Min Reading: {{min_reading}}</p>
         <p>Max Reading: {{max_reading}}</p>
 
+    <!-- SIZE COUNT DISTRIBUTION -->
         <h3>Size Count Distribution</h3>
 
         <table border="1">
@@ -65,11 +216,13 @@
             </tr>
             {%endfor%}
         </table>
+
+        <!-- CHART -->
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
         <h3>Size Count Distribution Pie Chart</h3>
 
-        <canvas id="sizeChart" width="300" height="300"></canvas>
+        <canvas id="sizeChart" width="50" height="50"></canvas>
 
         {{ labels|json_script:"chart-labels"}}
         {{ values|json_script:"chart-values"}}
@@ -83,7 +236,7 @@
             document.getElementById("chart-values").textContent
         );
            
-        const ctx = document.getElementById("sizeChart");
+        const ctx = document.getElementById("sizeChart").getContext("2d");
 
         new Chart(ctx, {
             type: "pie",
@@ -101,12 +254,27 @@
                         "#8DD17E",
                         "#C9CBCF",
                         "#FF6384",
-                        "36A2EB",
-                        "FFCE56",
+                        "#36A2EB",
+                        "#FFCE56",
                     ]
                 }]
             }
         });
         </script>
+        </div>
+        <script>
+    function showPage(page) {
+        const dataPage = document.getElementById("dataPage");
+        const graphsPage = document.getElementById("graphsPage");
+
+        if (page === "data") {
+            dataPage.style.display = "block";
+            graphsPage.style.display = "none";
+        } else {
+            dataPage.style.display = "none";
+            graphsPage.style.display = "block";
+        }
+    }
+</script>
     </body>
 </html>

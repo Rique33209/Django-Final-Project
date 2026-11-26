@@ -5,6 +5,7 @@ from django.template import loader
 from django.urls import reverse
 from django.views import generic
 from django.utils import timezone
+from django.core.paginator import Paginator
 from pathlib import Path
 import pandas as pd
 from .models import Question
@@ -81,6 +82,12 @@ def fruit_data(request):
     # Remove empty columns
     df = df.loc[:, ~df.columns.str.contains("^Unnamed")]
 
+    # Remove the last column
+    df = df.iloc[:, :-1]
+
+    # Get all Header IDs before filtering
+    header_ids = sorted(df["header_id"].unique())
+
     #Get selected header_id from URL
     selected_header = request.GET.get("header_id")
 
@@ -94,8 +101,6 @@ def fruit_data(request):
     min_reading = df["size_in_mm_actual"].min()
     max_reading = df["size_in_mm_actual"].max()
 
-    header_ids = sorted(df["header_id"].unique())
-
     size_distribution = (
         df.groupby("size_count")
         .size()
@@ -106,7 +111,17 @@ def fruit_data(request):
     labels = [str(item["size_count"]) for item in size_distribution]
     values = [item["frequency"] for item in size_distribution]
 
-    data = df.to_dict("records")
+    # Create pagination (10 entries per page)
+    paginator = Paginator(df.to_dict("records"), 10)
+
+    # Get the current page number
+    page_number = request.GET.get("page")
+
+    # Get the selected page
+    page_obj = paginator.get_page(page_number)
+
+    # Display records for the current page
+    data = page_obj.object_list
 
     return render(
         request,
@@ -119,6 +134,51 @@ def fruit_data(request):
             "selected_header": selected_header,
             "min_reading": min_reading,
             "max_reading": max_reading,
+            "size_distribution": size_distribution,
+            "labels": labels,
+            "values": values,
+            "page_obj": page_obj,
+        },
+    )
+
+
+def fruit_graphs(request):
+    file_path = Path(__file__).resolve().parent / "fruit_size_data.xlsx"
+
+    df = pd.read_excel(file_path)
+
+    # Remove empty columns
+    df = df.loc[:, ~df.columns.str.contains("^Unnamed")]
+
+    # Remove the last column
+    df = df.iloc[:, :-1]
+
+    # Get all Header IDs before filtering
+    header_ids = sorted(df["header_id"].unique())
+
+    # Get selected header_id from URL
+    selected_header = request.GET.get("header_id")
+
+    if selected_header:
+        df = df[df["header_id"] == int(selected_header)]
+
+    # Calculate fruit size distribution
+    size_distribution = (
+        df.groupby("size_count")
+        .size()
+        .reset_index(name="frequency")
+        .to_dict("records")
+    )
+
+    labels = [str(item["size_count"]) for item in size_distribution]
+    values = [item["frequency"] for item in size_distribution]
+
+    return render(
+        request,
+        "polls/fruit_graphs.html",
+        {
+            "header_ids": header_ids,
+            "selected_header": selected_header,
             "size_distribution": size_distribution,
             "labels": labels,
             "values": values,

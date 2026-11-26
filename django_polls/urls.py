@@ -14,4 +14,5 @@ urlpatterns = [
     # ex: /polls/5/vote/
     path("<int:question_id>/vote/", views.vote, name="vote"),
     path("fruit_data/", views.fruit_data, name="fruit_data"),
+    path("fruit_graphs/", views.fruit_graphs, name="fruit_graphs"),
 ]
